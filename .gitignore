@@ -1,0 +1,50 @@
+# Internal planning and agent docs stay local. Only the root README is published.
+*.md
+!/README.md
+
+# Design references kept local
+learnthru_*
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+vendor/
+target/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Laravel runtime
+apps/api/public/hot
+apps/api/public/storage
+apps/api/storage/*.key
+apps/api/storage/pail
+apps/api/bootstrap/cache/*.php
+apps/api/.phpunit.cache
+apps/api/.phpunit.result.cache
+apps/api/database/*.sqlite
+apps/api/auth.json
+
+# Rust runtime
+apps/engine/data/
+
+# Logs, editors, OS
+*.log
+npm-debug.log*
+.idea/
+.vscode/
+.fleet/
+.zed/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
