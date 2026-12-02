@@ -1,0 +1,210 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  api:
+    name: API (Laravel 13, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4"]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: lumina
+          POSTGRES_PASSWORD: lumina
+          POSTGRES_DB: lumina_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lumina -d lumina_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: lumina_test
+      DB_USERNAME: lumina
+      DB_PASSWORD: lumina
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, zip, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ matrix.php }}-${{ hashFiles('apps/api/composer.lock') }}
+          restore-keys: composer-${{ matrix.php }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Check code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Run migrations and seed demo data
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Run test suite
+        run: php artisan test
+
+  engine:
+    name: Engine (Rust + academic-core contract tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: lumina
+          POSTGRES_PASSWORD: lumina
+          POSTGRES_DB: lumina_engine_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lumina -d lumina_engine_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://lumina:lumina@127.0.0.1:5432/lumina_engine_test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP (schema is owned by Laravel migrations)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, intl, zip, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Migrate the engine test database with Laravel
+        working-directory: apps/api
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: lumina_engine_test
+          DB_USERNAME: lumina
+          DB_PASSWORD: lumina
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/engine
+
+      - name: Check formatting
+        working-directory: apps/engine
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        working-directory: apps/engine
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Run unit and contract tests
+        working-directory: apps/engine
+        run: cargo test --locked
+
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tracked files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          markdown=$(git ls-files '*.md' | grep -v '^README.md$' || true)
+          if [ -n "$markdown" ]; then
+            echo "Only the root README.md may be tracked. Found:"
+            echo "$markdown"
+            exit 1
+          fi
+
+          junk=$(git ls-files | grep -E '(^|/)(node_modules|vendor|target|dist|coverage)/|(^|/)\.env$' || true)
+          if [ -n "$junk" ]; then
+            echo "Dependency, build or secret files are tracked:"
+            echo "$junk"
+            exit 1
+          fi
+
+          dotfiles=$(git ls-files | grep -E '^\.' | grep -Ev '^(\.github/|\.gitignore$|\.gitattributes$|\.editorconfig$|\.dockerignore$)' || true)
+          if [ -n "$dotfiles" ]; then
+            echo "Unexpected hidden files at the repository root:"
+            echo "$dotfiles"
+            exit 1
+          fi
+
+          if grep -qE '^---$' README.md; then
+            echo "Horizontal divider found in README.md"
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          bad = []
+          for path in subprocess.check_output(["git", "ls-files"], text=True).splitlines():
+              try:
+                  text = pathlib.Path(path).read_bytes().decode("utf-8")
+              except (UnicodeDecodeError, IsADirectoryError, FileNotFoundError):
+                  continue
+              if "—" in text or "–" in text:
+                  bad.append(path)
+          if bad:
+              print("Disallowed dash characters in:", bad)
+              sys.exit(1)
+          print("Hygiene check passed.")
+          PY

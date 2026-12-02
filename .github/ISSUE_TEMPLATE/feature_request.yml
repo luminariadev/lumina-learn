@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement for Lumina Learn.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: checkboxes
+    id: agent
+    attributes:
+      label: academic-agent
+      options:
+        - label: This affects the academic-agent integration contract (feeds, webhook or extraction).
