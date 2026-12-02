@@ -196,12 +196,13 @@ jobs:
           python3 - <<'PY'
           import pathlib, subprocess, sys
           bad = []
+          dashes = (chr(0x2014), chr(0x2013))
           for path in subprocess.check_output(["git", "ls-files"], text=True).splitlines():
               try:
                   text = pathlib.Path(path).read_bytes().decode("utf-8")
               except (UnicodeDecodeError, IsADirectoryError, FileNotFoundError):
                   continue
-              if "—" in text or "–" in text:
+              if any(d in text for d in dashes):
                   bad.append(path)
           if bad:
               print("Disallowed dash characters in:", bad)
