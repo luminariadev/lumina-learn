@@ -7,13 +7,14 @@ namespace App\Models;
 use App\Enums\EnrollmentPackage;
 use App\Enums\EnrollmentRequestStatus;
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\EnrollmentRequestFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EnrollmentRequest extends Model
 {
-    /** @use HasFactory<\Database\Factories\EnrollmentRequestFactory> */
+    /** @use HasFactory<EnrollmentRequestFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = ['course_id', 'user_id', 'package', 'note', 'status', 'decided_by', 'decided_at'];

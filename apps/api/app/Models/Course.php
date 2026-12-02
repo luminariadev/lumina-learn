@@ -10,6 +10,7 @@ use App\Enums\CourseTheme;
 use App\Enums\EnrollmentMode;
 use App\Enums\EnrollmentStatus;
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\CourseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,12 +20,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    /** @use HasFactory<\Database\Factories\CourseFactory> */
+    /** @use HasFactory<CourseFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [
         'code', 'slug', 'title', 'unit_label', 'description', 'category', 'level', 'theme',
         'cover_url', 'instructor_id', 'price_cents', 'enrollment_mode', 'status', 'starts_on', 'ends_on',
+    ];
+
+    /** Mirrors the column defaults so freshly created models serialize correctly. */
+    protected $attributes = [
+        'level' => 'beginner',
+        'theme' => 'indigo',
+        'price_cents' => 0,
+        'enrollment_mode' => 'request',
+        'status' => 'draft',
     ];
 
     protected function casts(): array

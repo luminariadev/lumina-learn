@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// lumina-api is API only. The web app (apps/web) is served separately.
+Route::get('/', fn () => response()->json([
+    'service' => 'lumina-api',
+    'docs' => 'See /api/v1/health',
+]));

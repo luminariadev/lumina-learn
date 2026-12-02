@@ -144,7 +144,7 @@ class DemoSeeder extends Seeder
     {
         $modules = collect(['Foundations', 'Practice'])->map(fn (string $title, int $position) => CourseModule::query()->create([
             'course_id' => $course->id,
-            'title' => "Module ".($position + 1).": {$title}",
+            'title' => 'Module '.($position + 1).": {$title}",
             'position' => $position,
         ]));
 

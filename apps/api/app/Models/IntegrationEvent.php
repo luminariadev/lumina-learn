@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\IntegrationEventFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class IntegrationEvent extends Model
 {
-    /** @use HasFactory<\Database\Factories\IntegrationEventFactory> */
+    /** @use HasFactory<IntegrationEventFactory> */
     use HasFactory, MassPrunable;
 
     public const UPDATED_AT = null;

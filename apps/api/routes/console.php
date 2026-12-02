@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Models\IntegrationEvent;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Tiered deadline reminders (H-72, H-24, H-3, OVERDUE), mirroring academic-agent cron defaults.
+Schedule::command('lumina:remind')->everyFiveMinutes()->withoutOverlapping();
+
+// Trim the academic-agent traffic log written by lumina-engine.
+Schedule::command('model:prune', ['--model' => [IntegrationEvent::class]])->daily();

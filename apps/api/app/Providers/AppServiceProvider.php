@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Services\IntegrationCrypto;
+use App\Services\NetworkGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -14,7 +16,13 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(IntegrationCrypto::class, fn () => IntegrationCrypto::fromBase64(
+            config('lumina.integration.encryption_key')
+        ));
+
+        $this->app->bind(NetworkGuard::class, fn () => new NetworkGuard(
+            (bool) config('lumina.integration.allow_private_networks', false)
+        ));
     }
 
     public function boot(): void

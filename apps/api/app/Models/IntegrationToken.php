@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\IntegrationTokenType;
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\IntegrationTokenFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class IntegrationToken extends Model
 {
-    /** @use HasFactory<\Database\Factories\IntegrationTokenFactory> */
+    /** @use HasFactory<IntegrationTokenFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [

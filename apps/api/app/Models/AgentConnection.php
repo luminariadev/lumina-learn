@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\AgentConnectionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class AgentConnection extends Model
 {
-    /** @use HasFactory<\Database\Factories\AgentConnectionFactory> */
+    /** @use HasFactory<AgentConnectionFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [
@@ -25,6 +26,11 @@ class AgentConnection extends Model
     ];
 
     protected $hidden = ['webhook_secret_enc', 'api_token_enc'];
+
+    protected $attributes = [
+        'label' => 'academic-agent',
+        'push_enabled' => false,
+    ];
 
     protected function casts(): array
     {

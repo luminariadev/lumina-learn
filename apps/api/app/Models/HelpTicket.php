@@ -6,13 +6,14 @@ namespace App\Models;
 
 use App\Enums\HelpTicketStatus;
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\HelpTicketFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class HelpTicket extends Model
 {
-    /** @use HasFactory<\Database\Factories\HelpTicketFactory> */
+    /** @use HasFactory<HelpTicketFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = ['user_id', 'subject', 'message', 'status', 'reply', 'replied_by', 'replied_at'];

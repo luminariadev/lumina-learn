@@ -9,6 +9,7 @@ use App\Enums\LessonType;
 use App\Models\Concerns\HasPublicUuid;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Database\Factories\LessonFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,12 +17,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lesson extends Model
 {
-    /** @use HasFactory<\Database\Factories\LessonFactory> */
+    /** @use HasFactory<LessonFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [
         'course_id', 'module_id', 'title', 'description', 'type', 'scheduled_at', 'duration_minutes',
         'meeting_url', 'video_url', 'thumbnail_url', 'status', 'position', 'published_at',
+    ];
+
+    protected $attributes = [
+        'status' => 'scheduled',
+        'duration_minutes' => 60,
+        'position' => 0,
     ];
 
     protected function casts(): array

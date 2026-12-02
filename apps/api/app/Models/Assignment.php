@@ -10,6 +10,7 @@ use App\Enums\AssignmentSource;
 use App\Enums\AssignmentStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Carbon\CarbonInterface;
+use Database\Factories\AssignmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Assignment extends Model
 {
-    /** @use HasFactory<\Database\Factories\AssignmentFactory> */
+    /** @use HasFactory<AssignmentFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [
@@ -29,6 +30,14 @@ class Assignment extends Model
     ];
 
     protected $attributes = [
+        'kind' => 'assignment',
+        'priority' => 'medium',
+        'estimated_hours' => 2,
+        'max_score' => 100,
+        'allow_late' => true,
+        'status' => 'draft',
+        'source' => 'manual',
+        'extractor' => 'manual',
         'subtasks' => '[]',
         'deliverables' => '[]',
     ];

@@ -6,13 +6,14 @@ namespace App\Models;
 
 use App\Enums\SyllabusImportStatus;
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\SyllabusImportFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SyllabusImport extends Model
 {
-    /** @use HasFactory<\Database\Factories\SyllabusImportFactory> */
+    /** @use HasFactory<SyllabusImportFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = [
@@ -21,6 +22,11 @@ class SyllabusImport extends Model
     ];
 
     protected $hidden = ['disk', 'path'];
+
+    protected $attributes = [
+        'status' => 'queued',
+        'attempts' => 0,
+    ];
 
     protected function casts(): array
     {

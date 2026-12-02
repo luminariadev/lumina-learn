@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\CourseModuleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CourseModule extends Model
 {
-    /** @use HasFactory<\Database\Factories\CourseModuleFactory> */
+    /** @use HasFactory<CourseModuleFactory> */
     use HasFactory;
 
     protected $fillable = ['course_id', 'title', 'position'];

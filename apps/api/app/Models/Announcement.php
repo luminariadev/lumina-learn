@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicUuid;
+use Database\Factories\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Announcement extends Model
 {
-    /** @use HasFactory<\Database\Factories\AnnouncementFactory> */
+    /** @use HasFactory<AnnouncementFactory> */
     use HasFactory, HasPublicUuid;
 
     protected $fillable = ['course_id', 'author_id', 'title', 'body', 'pinned', 'published_at'];
+
+    protected $attributes = ['pinned' => false];
 
     protected function casts(): array
     {

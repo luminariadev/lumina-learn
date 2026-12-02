@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
+use Database\Factories\CourseEnrollmentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CourseEnrollment extends Model
 {
-    /** @use HasFactory<\Database\Factories\CourseEnrollmentFactory> */
+    /** @use HasFactory<CourseEnrollmentFactory> */
     use HasFactory;
 
     protected $fillable = ['course_id', 'user_id', 'status', 'progress_percent', 'enrolled_at', 'completed_at'];
