@@ -1,0 +1,18 @@
+{
+  "description": "Shared test vectors for apps/api (PHP) and apps/engine (Rust). Keys are test-only.",
+  "key_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "aes_gcm": [
+    {
+      "source": "php",
+      "nonce_hex": "000102030405060708090a0b",
+      "plaintext": "whsec_lumina_test_vector_secret",
+      "ciphertext": "v1:AAECAwQFBgcICQoLMGqlfqa6rm7gKPnq7p0dHveJ8VGTDzAOZxSA5m8MdC44JP7iB3VXdLJlE27KlyY="
+    }
+  ],
+  "sha256": [
+    {
+      "token": "ll_feed_TestVectorToken0123456789abcdEF",
+      "hash": "7d13925c71d676e07b507ad8bf5d8c9b9d3e010dd841b4b185ab74bb5da187be"
+    }
+  ]
+}
