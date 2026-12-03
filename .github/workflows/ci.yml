@@ -52,7 +52,7 @@ jobs:
       DB_PASSWORD: lumina
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -108,7 +108,7 @@ jobs:
       TEST_DATABASE_URL: postgres://lumina:lumina@127.0.0.1:5432/lumina_engine_test
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP (schema is owned by Laravel migrations)
         uses: shivammathur/setup-php@v2
@@ -164,7 +164,7 @@ jobs:
         working-directory: apps/web
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -193,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify tracked files
         shell: bash
