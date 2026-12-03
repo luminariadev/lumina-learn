@@ -1,5 +1,6 @@
 import { Check, KeyRound, Plus, UserCheck, UserX, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { Modal } from '../components/Modal'
 import { useToast } from '../components/Toast'
@@ -35,7 +36,13 @@ export function AdminPage() {
   const { t, locale } = useI18n()
   const toast = useToast()
 
-  const [tab, setTab] = useState<'users' | 'requests' | 'tickets' | 'events'>('users')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawTab = searchParams.get('tab')
+  const tab: 'users' | 'requests' | 'tickets' | 'events' =
+    rawTab === 'requests' || rawTab === 'tickets' || rawTab === 'events' ? rawTab : 'users'
+  const setTab = (next: 'users' | 'requests' | 'tickets' | 'events') => {
+    setSearchParams(next === 'users' ? {} : { tab: next }, { replace: true })
+  }
   const [userSearch, setUserSearch] = useState('')
   const [userPage, setUserPage] = useState(1)
   const [reqStatus, setReqStatus] = useState<'pending' | 'approved' | 'rejected'>('pending')

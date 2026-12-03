@@ -126,7 +126,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Demo accounts (local seed only, password `password`): `stella@lumina.test` (student), `nadia@lumina.test` (instructor), `admin@lumina.test` (admin).
+Demo accounts (local seed only, password `password`): `stella@lumina.test` or NIM `20260001` (student), `nadia@lumina.test` (instructor), `admin@lumina.test` (admin).
 
 ### Neon
 

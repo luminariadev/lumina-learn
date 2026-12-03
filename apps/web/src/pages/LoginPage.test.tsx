@@ -57,6 +57,7 @@ describe('LoginPage', () => {
     )
 
     expect(screen.queryByText('Buat akun')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Demo:/)).not.toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Email atau NIM'), '20260001')
     await user.type(screen.getByLabelText('Kata sandi'), 'password')

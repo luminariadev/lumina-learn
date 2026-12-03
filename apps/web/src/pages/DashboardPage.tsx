@@ -103,10 +103,12 @@ export function DashboardPage() {
               <p className="text-xs font-semibold text-muted">{t('dashboard.totalInstructors')}</p>
               <p className="mt-2 text-2xl font-bold text-ink">{adminStats.total_instructors}</p>
             </Card>
-            <Card>
-              <p className="text-xs font-semibold text-muted">{t('dashboard.openTickets')}</p>
-              <p className="mt-2 text-2xl font-bold text-coralbrand">{adminStats.open_tickets}</p>
-            </Card>
+            <Link to="/admin?tab=tickets" className="block">
+              <Card className="transition-shadow hover:shadow-md">
+                <p className="text-xs font-semibold text-muted">{t('dashboard.openTickets')}</p>
+                <p className="mt-2 text-2xl font-bold text-coralbrand">{adminStats.open_tickets}</p>
+              </Card>
+            </Link>
             <Card>
               <p className="text-xs font-semibold text-muted">{t('dashboard.syncErrors')}</p>
               <p className="mt-2 text-2xl font-bold text-ink">{adminStats.integration_errors}</p>

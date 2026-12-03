@@ -7,12 +7,6 @@ import { Button } from '../components/ui'
 import { ApiError } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 
-const DEMO_ACCOUNTS = [
-  { label: 'Mahasiswa (20260001)', id: '20260001' },
-  { label: 'Dosen (nadia)', id: 'nadia@lumina.test' },
-  { label: 'Admin', id: 'admin@lumina.test' },
-]
-
 export function LoginPage() {
   const { status, login } = useAuth()
   const { t, locale, setLocale } = useI18n()
@@ -175,25 +169,6 @@ export function LoginPage() {
             </form>
 
             <p className="mt-6 text-[11px] text-muted">{t('auth.campusManaged')}</p>
-
-            <div className="mt-3 rounded-2xl bg-subtle p-3 text-[11px] text-muted">
-              <p className="font-semibold text-ink/80">{t('auth.demo')}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => {
-                      setIdentifier(acc.id)
-                      setPassword('password')
-                    }}
-                    className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-2xs transition-colors hover:bg-slatebrand hover:text-white"
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Vector Illustration */}

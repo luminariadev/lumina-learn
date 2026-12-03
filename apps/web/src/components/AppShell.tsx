@@ -140,23 +140,40 @@ export function AppShell() {
       </div>
 
       <div className="mt-6 space-y-3">
-        <button
-          type="button"
-          onClick={() => {
-            setDrawerOpen(false)
-            setHelpOpen(true)
-          }}
-          className="group relative w-full rounded-2xl bg-subtle p-4 pt-9 text-center transition-shadow hover:shadow-md"
-        >
-          <div className="relative mx-auto -mt-12 mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-xs">
-            <LifeBuoy className="h-7 w-7 text-slatebrand" aria-hidden />
-            <span className="absolute -right-2 -top-1 rounded-full bg-coralbrand px-1.5 py-0.5 text-[10px] font-bold text-white">
-              24/7
-            </span>
-          </div>
-          <p className="text-sm font-bold text-ink group-hover:text-slatebrand">{t('help.title')}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('help.body')}</p>
-        </button>
+        {user?.role === 'admin' ? (
+          <Link
+            to="/admin?tab=tickets"
+            onClick={() => setDrawerOpen(false)}
+            className="group relative block w-full rounded-2xl bg-subtle p-4 pt-9 text-center transition-shadow hover:shadow-md"
+          >
+            <div className="relative mx-auto -mt-12 mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-xs">
+              <LifeBuoy className="h-7 w-7 text-slatebrand" aria-hidden />
+              <span className="absolute -right-2 -top-1 rounded-full bg-coralbrand px-1.5 py-0.5 text-[10px] font-bold text-white">
+                24/7
+              </span>
+            </div>
+            <p className="text-sm font-bold text-ink group-hover:text-slatebrand">{t('admin.tickets')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('help.body')}</p>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false)
+              setHelpOpen(true)
+            }}
+            className="group relative w-full rounded-2xl bg-subtle p-4 pt-9 text-center transition-shadow hover:shadow-md"
+          >
+            <div className="relative mx-auto -mt-12 mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-xs">
+              <LifeBuoy className="h-7 w-7 text-slatebrand" aria-hidden />
+              <span className="absolute -right-2 -top-1 rounded-full bg-coralbrand px-1.5 py-0.5 text-[10px] font-bold text-white">
+                24/7
+              </span>
+            </div>
+            <p className="text-sm font-bold text-ink group-hover:text-slatebrand">{t('help.title')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('help.body')}</p>
+          </button>
+        )}
 
         <div className="flex items-center justify-between gap-2 px-1">
           <button
