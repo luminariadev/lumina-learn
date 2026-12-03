@@ -43,11 +43,42 @@ class AdminHelpTest extends TestCase
 
         Sanctum::actingAs($student);
         $this->getJson('/api/v1/admin/users')->assertForbidden();
+        $this->postJson('/api/v1/admin/users', [
+            'name' => 'Blocked',
+            'email' => 'blocked@lumina.test',
+            'role' => 'student',
+            'nim' => '20269999',
+            'password' => 'password123',
+        ])->assertForbidden();
 
         Sanctum::actingAs($admin);
-        $this->getJson('/api/v1/admin/users?role=student')->assertOk()->assertJsonCount(1, 'data');
+        $this->postJson('/api/v1/admin/users', [
+            'name' => 'Student Missing NIM',
+            'email' => 'nonim@lumina.test',
+            'role' => 'student',
+            'password' => 'password123',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['nim']);
+
+        $createdId = $this->postJson('/api/v1/admin/users', [
+            'name' => 'Mahasiswa Baru',
+            'email' => 'baru@lumina.test',
+            'nim' => '20260099',
+            'role' => 'student',
+            'password' => 'password123',
+        ])->assertCreated()
+            ->assertJsonPath('data.nim', '20260099')
+            ->assertJsonPath('data.is_active', true)
+            ->json('data.id');
+
+        $this->getJson('/api/v1/admin/users?q=20260099')->assertOk()->assertJsonCount(1, 'data');
+        $this->patchJson("/api/v1/admin/users/{$createdId}", ['is_active' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        $this->getJson('/api/v1/admin/users?role=student')->assertOk()->assertJsonCount(2, 'data');
         $this->patchJson("/api/v1/admin/users/{$student->uuid}", ['role' => 'instructor'])->assertOk()->assertJsonPath('data.role', 'instructor');
         $this->patchJson("/api/v1/admin/users/{$admin->uuid}", ['role' => 'student'])->assertUnprocessable();
+        $this->patchJson("/api/v1/admin/users/{$admin->uuid}", ['is_active' => false])->assertUnprocessable();
         $this->getJson('/api/v1/admin/integration-events')->assertOk();
     }
 

@@ -23,6 +23,8 @@ jobs:
             context: apps/api
           - name: engine
             context: apps/engine
+          - name: web
+            context: apps/web
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

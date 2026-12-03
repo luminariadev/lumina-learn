@@ -13,7 +13,7 @@ class StoreEnrollmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'package' => ['required', Rule::enum(EnrollmentPackage::class)],
+            'package' => ['sometimes', Rule::enum(EnrollmentPackage::class)],
             'note' => ['nullable', 'string', 'max:1000'],
         ];
     }

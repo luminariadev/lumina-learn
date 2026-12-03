@@ -13,27 +13,30 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_register_creates_a_student_and_returns_a_token(): void
+    public function test_public_registration_endpoint_is_disabled(): void
     {
-        $response = $this->postJson('/api/v1/auth/register', [
-            'name' => 'Stella Walton',
-            'email' => 'Stella@Example.com',
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Self Register',
+            'email' => 'self@example.com',
             'password' => 'secret-pass-1',
             'password_confirmation' => 'secret-pass-1',
-        ]);
-
-        $response->assertCreated()
-            ->assertJsonPath('data.user.role', 'student')
-            ->assertJsonPath('data.token_type', 'Bearer');
-        $this->assertNotEmpty($response->json('data.token'));
-        $this->assertDatabaseHas('users', ['email' => 'stella@example.com', 'role' => 'student']);
+        ])->assertNotFound();
     }
 
-    public function test_register_validates_input(): void
+    public function test_login_supports_nim_or_email_and_blocks_inactive_users(): void
     {
-        $this->postJson('/api/v1/auth/register', ['email' => 'not-an-email'])
+        $student = User::factory()->student()->create(['nim' => '20269901', 'email' => 'nimstudent@lumina.test']);
+
+        $this->postJson('/api/v1/auth/login', ['identifier' => '20269901', 'password' => 'password'])
+            ->assertOk()
+            ->assertJsonPath('data.user.nim', '20269901')
+            ->assertJsonPath('data.user.role', 'student');
+
+        $student->forceFill(['is_active' => false])->save();
+
+        $this->postJson('/api/v1/auth/login', ['identifier' => '20269901', 'password' => 'password'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'email', 'password']);
+            ->assertJsonValidationErrors(['identifier']);
     }
 
     public function test_login_rejects_bad_credentials(): void
@@ -70,14 +73,30 @@ class AuthTest extends TestCase
         $this->getJson('/api/v1/dashboard')->assertUnauthorized();
     }
 
-    public function test_profile_update_and_password_change(): void
+    public function test_profile_update_and_admin_only_password_change(): void
     {
-        $user = $this->student();
-        Sanctum::actingAs($user);
+        $student = $this->student();
+        Sanctum::actingAs($student);
 
         $this->patchJson('/api/v1/me', ['headline' => 'Informatics student', 'timezone' => 'Asia/Makassar', 'locale' => 'en'])
             ->assertOk()
             ->assertJsonPath('data.timezone', 'Asia/Makassar');
+
+        $this->putJson('/api/v1/me/password', [
+            'current_password' => 'password',
+            'password' => 'new-secret-123',
+            'password_confirmation' => 'new-secret-123',
+        ])->assertForbidden();
+
+        Sanctum::actingAs($this->instructor());
+        $this->putJson('/api/v1/me/password', [
+            'current_password' => 'password',
+            'password' => 'new-secret-123',
+            'password_confirmation' => 'new-secret-123',
+        ])->assertForbidden();
+
+        $admin = $this->admin();
+        Sanctum::actingAs($admin);
 
         $this->putJson('/api/v1/me/password', [
             'current_password' => 'wrong',
@@ -91,6 +110,6 @@ class AuthTest extends TestCase
             'password_confirmation' => 'new-secret-123',
         ])->assertNoContent();
 
-        $this->assertTrue(password_verify('new-secret-123', User::query()->find($user->id)->password));
+        $this->assertTrue(password_verify('new-secret-123', User::query()->find($admin->id)->password));
     }
 }

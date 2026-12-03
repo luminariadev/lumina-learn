@@ -117,6 +117,15 @@ cp .env.example .env        # reuse the same ENGINE_INTERNAL_TOKEN and INTEGRATI
 cargo run --release
 ```
 
+Web:
+
+```bash
+cd apps/web
+npm install
+cp .env.example .env
+npm run dev
+```
+
 Demo accounts (local seed only, password `password`): `stella@lumina.test` (student), `nadia@lumina.test` (instructor), `admin@lumina.test` (admin).
 
 ### Neon
@@ -131,6 +140,9 @@ cd apps/api && php artisan test && vendor/bin/pint --test
 
 # Engine: unit tests plus academic-agent contract tests (database migrated by Laravel)
 cd apps/engine && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test
+
+# Web: lint, typecheck, Vitest component tests, and production build
+cd apps/web && npm run lint && npm run typecheck && npm run test && npm run build
 ```
 
 The engine contract suite covers: feed parsing by `academic_core::parse_ics_events`, end to end `sync_lms_source` for `ics_feed`, `canvas_api` and `moodle_api` (including `304 Not Modified` and shifted deadlines), webhook delivery through academic-agent's `dispatch_new_task`, and extraction through the multipart contract used by the API.

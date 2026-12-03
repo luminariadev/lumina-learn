@@ -26,7 +26,6 @@ Route::prefix('v1')->group(function (): void {
     Route::get('health', HealthController::class);
 
     Route::middleware('throttle:auth')->prefix('auth')->group(function (): void {
-        Route::post('register', [AuthController::class, 'register']);
         Route::post('login', [AuthController::class, 'login']);
     });
 
@@ -34,19 +33,22 @@ Route::prefix('v1')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateProfile']);
-        Route::put('me/password', [AuthController::class, 'updatePassword']);
+        Route::put('me/password', [AuthController::class, 'updatePassword'])->middleware('role:admin');
 
         Route::get('dashboard', DashboardController::class);
         Route::get('search', SearchController::class);
         Route::get('calendar', CalendarController::class);
 
-        // Courses, classroom and enrollment ("Buy Lesson")
+        // Courses, classroom, roster and academic enrollment
         Route::get('courses', [CourseController::class, 'index']);
         Route::post('courses', [CourseController::class, 'store'])->middleware('role:instructor,admin');
         Route::get('courses/{course}', [CourseController::class, 'show']);
         Route::patch('courses/{course}', [CourseController::class, 'update']);
         Route::delete('courses/{course}', [CourseController::class, 'destroy']);
         Route::get('classroom', [CourseController::class, 'classroom']);
+        Route::get('courses/{course}/enrollments', [EnrollmentController::class, 'roster']);
+        Route::post('courses/{course}/enrollments', [EnrollmentController::class, 'enrollStudent']);
+        Route::delete('courses/{course}/enrollments/{user}', [EnrollmentController::class, 'removeStudent']);
         Route::post('courses/{course}/enroll', [EnrollmentController::class, 'enroll']);
         Route::post('courses/{course}/enrollment-requests', [EnrollmentController::class, 'storeRequest']);
         Route::get('enrollment-requests', [EnrollmentController::class, 'index'])->middleware('role:instructor,admin');
@@ -126,6 +128,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::middleware('role:admin')->prefix('admin')->group(function (): void {
             Route::get('users', [AdminController::class, 'users']);
+            Route::post('users', [AdminController::class, 'storeUser']);
             Route::patch('users/{user}', [AdminController::class, 'updateUser']);
             Route::get('integration-events', [AdminController::class, 'integrationEvents']);
         });

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="luminaBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#425a9c" />
+      <stop offset="100%" stop-color="#637cb8" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#luminaBg)" />
+  <path d="M16 17C16 14.7909 17.7909 13 20 13H28C30.2091 13 32 14.7909 32 17V39C32 45.6274 26.6274 51 20 51H16V17Z" fill="#ffffff" />
+  <circle cx="43" cy="23" r="7.5" fill="#f27c8c" />
+  <circle cx="43" cy="41" r="7.5" fill="#eceef4" opacity="0.92" />
+</svg>

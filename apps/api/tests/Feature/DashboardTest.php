@@ -31,9 +31,11 @@ class DashboardTest extends TestCase
 
         $this->getJson('/api/v1/dashboard')
             ->assertOk()
+            ->assertJsonPath('data.role', 'student')
             ->assertJsonPath('data.welcome.name', 'Stella Walton')
             ->assertJsonCount(3, 'data.classes')
             ->assertJsonStructure(['data' => [
+                'role',
                 'welcome' => ['name', 'pending_assignments', 'next_live_lesson'],
                 'stats' => ['courses', 'pending_assignments', 'completed_lessons', 'average_score'],
                 'classes' => [['id', 'title', 'theme', 'progress_percent', 'instructor']],
@@ -42,6 +44,26 @@ class DashboardTest extends TestCase
                 'reminders',
                 'academic_agent' => ['connected', 'last_sync_at'],
             ]]);
+    }
+
+    public function test_dashboard_returns_role_stats_for_instructor_and_admin(): void
+    {
+        $this->stella();
+
+        $nadia = User::query()->where('email', 'nadia@lumina.test')->sole();
+        Sanctum::actingAs($nadia);
+        $this->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.role', 'instructor')
+            ->assertJsonPath('data.instructor_stats.managed_courses', 2);
+
+        $admin = User::query()->where('email', 'admin@lumina.test')->sole();
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.role', 'admin')
+            ->assertJsonPath('data.admin_stats.total_courses', 4)
+            ->assertJsonCount(3, 'data.classes');
     }
 
     public function test_calendar_search_and_catalog_for_the_demo_student(): void

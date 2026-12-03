@@ -17,9 +17,11 @@ class UserResource extends ApiResource
 
         return [
             'id' => $this->uuid,
+            'nim' => $this->nim,
             'name' => $this->name,
             'email' => $this->when($showPrivate, $this->email),
             'role' => $this->role->value,
+            'is_active' => $this->is_active,
             'avatar_url' => $this->avatar_url,
             'headline' => $this->headline,
             'timezone' => $this->when($showPrivate, $this->timezone),

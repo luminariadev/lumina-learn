@@ -47,10 +47,12 @@ class DemoSeeder extends Seeder
         $admin = $this->user('Admin Lumina', 'admin@lumina.test', UserRole::Admin, 'Campus administrator');
         $nadia = $this->user('Nadia Prameswari', 'nadia@lumina.test', UserRole::Instructor, 'English lecturer');
         $bima = $this->user('Bima Santoso', 'bima@lumina.test', UserRole::Instructor, 'Product design lecturer');
-        $stella = $this->user('Stella Walton', 'stella@lumina.test', UserRole::Student, 'Informatics student');
+        $stella = $this->user('Stella Walton', 'stella@lumina.test', UserRole::Student, 'Informatics student', '20260001');
 
         $students = collect([$stella])->merge(
-            User::factory()->count(7)->student()->create()
+            collect(range(2, 8))->map(fn (int $n) => User::factory()->student()->create([
+                'nim' => '2026'.str_pad((string) $n, 4, '0', STR_PAD_LEFT),
+            ]))
         );
 
         $courses = [
@@ -59,8 +61,8 @@ class DemoSeeder extends Seeder
             $this->course($bima, 'DSN-101', 'Design UNIT I', 'UNIT I', 'Design', CourseTheme::Sunset, CourseLevel::Beginner),
         ];
 
-        // Catalog course for the "Buy Lesson" flow (enrollment by request).
-        $this->course($bima, 'DAT-110', 'Data Literacy for Campus', 'UNIT I', 'Data', CourseTheme::Indigo, CourseLevel::Beginner, EnrollmentMode::Request, 14900000);
+        // Approval-based academic course (no financial transaction).
+        $this->course($bima, 'DAT-110', 'Data Literacy for Campus', 'UNIT I', 'Data', CourseTheme::Indigo, CourseLevel::Beginner, EnrollmentMode::Request, 0);
 
         foreach ($courses as $index => $course) {
             foreach ($students as $studentIndex => $student) {
@@ -101,9 +103,10 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    private function user(string $name, string $email, UserRole $role, string $headline): User
+    private function user(string $name, string $email, UserRole $role, string $headline, ?string $nim = null): User
     {
         return User::factory()->create([
+            'nim' => $nim,
             'name' => $name,
             'email' => $email,
             'role' => $role,

@@ -20,12 +20,13 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasPublicUuid, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'avatar_url', 'headline', 'timezone', 'locale', 'last_login_at'];
+    protected $fillable = ['nim', 'name', 'email', 'password', 'role', 'is_active', 'avatar_url', 'headline', 'timezone', 'locale', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected $attributes = [
         'role' => 'student',
+        'is_active' => true,
         'timezone' => 'Asia/Jakarta',
         'locale' => 'id',
     ];
@@ -34,6 +35,7 @@ class User extends Authenticatable
     {
         return [
             'role' => UserRole::class,
+            'is_active' => 'boolean',
             'email_verified_at' => 'immutable_datetime',
             'last_login_at' => 'immutable_datetime',
             'password' => 'hashed',

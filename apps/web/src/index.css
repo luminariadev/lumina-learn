@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --color-canvas: #eceef4;
+  --color-subtle: #f5f6fa;
+  --color-slatebrand: #7c8cb8;
+  --color-slatebrand-dark: #697aa8;
+  --color-coralbrand: #f27c8c;
+  --color-ink: #2d3246;
+  --color-muted: #8f95a8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+}
+
+.card-grad-indigo {
+  background: linear-gradient(135deg, #425a9c 0%, #637cb8 100%);
+}
+
+.card-grad-dusk {
+  background: linear-gradient(135deg, #5c84b8 0%, #9892bd 100%);
+}
+
+.card-grad-sunset {
+  background: linear-gradient(135deg, #a892b3 0%, #f47a86 100%);
+}
+
+.fade-in {
+  animation: lumina-fade-in 0.22s ease-out both;
+}
+
+@keyframes lumina-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .animate-float,
+  .animate-float-delayed {
+    animation: none;
+  }
+}
+
+.bg-grain {
+  background-image: radial-gradient(rgba(124, 140, 184, 0.12) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.input-underline {
+  position: relative;
+}
+
+.input-underline::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #425a9c;
+  transition: width 0.3s ease;
+}
+
+.input-underline:focus-within::after {
+  width: 100%;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 7s ease-in-out 2s infinite;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5e2;
+  border-radius: 999px;
+}

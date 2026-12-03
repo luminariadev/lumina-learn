@@ -30,6 +30,8 @@ class SubmissionResource extends ApiResource
                 'id' => $this->assignment->uuid,
                 'title' => $this->assignment->title,
                 'max_score' => $this->assignment->max_score,
+                'course_slug' => $this->assignment->relationLoaded('course') ? $this->assignment->course?->slug : null,
+                'course_title' => $this->assignment->relationLoaded('course') ? $this->assignment->course?->title : null,
             ]),
         ];
     }

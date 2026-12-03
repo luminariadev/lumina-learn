@@ -6,33 +6,103 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\CourseStatus;
 use App\Enums\EnrollmentMode;
+use App\Enums\EnrollmentPackage;
 use App\Enums\EnrollmentRequestStatus;
 use App\Enums\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DecideEnrollmentRequest;
 use App\Http\Requests\StoreEnrollmentRequest;
+use App\Http\Resources\CourseEnrollmentResource;
 use App\Http\Resources\CourseResource;
 use App\Http\Resources\EnrollmentRequestResource;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\EnrollmentRequest;
+use App\Models\User;
 use App\Notifications\LuminaNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Free open courses enroll directly; everything else goes through "Buy Lesson" requests (PRD F6).
+ * Academic course enrollment, approval requests, and lecturer/admin roster management.
  */
 class EnrollmentController extends Controller
 {
+    public function roster(Course $course): AnonymousResourceCollection
+    {
+        Gate::authorize('manage', $course);
+
+        $enrollments = $course->enrollments()
+            ->with('user')
+            ->where('status', '!=', EnrollmentStatus::Dropped->value)
+            ->orderByDesc('enrolled_at')
+            ->get();
+
+        return CourseEnrollmentResource::collection($enrollments);
+    }
+
+    public function enrollStudent(Request $request, Course $course): JsonResponse
+    {
+        Gate::authorize('manage', $course);
+
+        $data = $request->validate(['identifier' => ['required', 'string', 'max:255']]);
+        $raw = trim((string) $data['identifier']);
+
+        $student = User::query()
+            ->where('nim', $raw)
+            ->orWhere('email', strtolower($raw))
+            ->first();
+
+        if ($student === null) {
+            throw ValidationException::withMessages(['identifier' => 'No user found with that NIM or email.']);
+        }
+
+        if (! $student->is_active) {
+            throw ValidationException::withMessages(['identifier' => 'This account is inactive.']);
+        }
+
+        if ($course->isTaughtBy($student)) {
+            throw ValidationException::withMessages(['identifier' => 'The course lecturer cannot be enrolled as a student.']);
+        }
+
+        $enrollment = CourseEnrollment::query()->firstOrNew(['course_id' => $course->id, 'user_id' => $student->id]);
+        if ($enrollment->exists && $enrollment->status !== EnrollmentStatus::Dropped) {
+            return response()->json(['message' => 'Student is already enrolled in this course.'], 409);
+        }
+
+        $enrollment->fill(['status' => EnrollmentStatus::Active, 'enrolled_at' => now()])->save();
+
+        $student->notify(new LuminaNotification(
+            type: 'enrollment_decided',
+            title: 'Enrolled in '.$course->title,
+            url: '/courses/'.$course->slug,
+        ));
+
+        return CourseEnrollmentResource::make($enrollment->load('user'))->response()->setStatusCode(201);
+    }
+
+    public function removeStudent(Course $course, User $user): Response
+    {
+        Gate::authorize('manage', $course);
+
+        $enrollment = $course->enrollments()->where('user_id', $user->id)->first();
+        abort_if($enrollment === null || $enrollment->status === EnrollmentStatus::Dropped, 404, 'Student is not enrolled in this course.');
+
+        $enrollment->forceFill(['status' => EnrollmentStatus::Dropped])->save();
+
+        return response()->noContent();
+    }
+
     public function enroll(Request $request, Course $course): JsonResponse
     {
         $user = $request->user();
 
-        if ($course->status !== CourseStatus::Published || $course->enrollment_mode !== EnrollmentMode::Open || ! $course->isFree()) {
-            return response()->json(['message' => 'This course requires an enrollment request.'], 422);
+        if ($course->status !== CourseStatus::Published || $course->enrollment_mode !== EnrollmentMode::Open) {
+            return response()->json(['message' => 'This course requires lecturer or admin approval.'], 422);
         }
 
         if ($course->isTaughtBy($user)) {
@@ -81,7 +151,7 @@ class EnrollmentController extends Controller
         $enrollmentRequest = EnrollmentRequest::query()->create([
             'course_id' => $course->id,
             'user_id' => $user->id,
-            'package' => $request->validated('package'),
+            'package' => $request->validated('package') ?? EnrollmentPackage::Full->value,
             'note' => $request->validated('note'),
             'status' => EnrollmentRequestStatus::Pending,
         ]);
@@ -89,7 +159,7 @@ class EnrollmentController extends Controller
         $course->loadMissing('instructor')->instructor->notify(new LuminaNotification(
             type: 'enrollment_request',
             title: $user->name.' requested to join '.$course->title,
-            url: '/studio/requests',
+            url: '/studio',
         ));
 
         return EnrollmentRequestResource::make($enrollmentRequest->load(['course', 'user']))

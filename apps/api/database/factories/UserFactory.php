@@ -20,11 +20,13 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'nim' => fake()->unique()->numerify('2026####'),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'role' => UserRole::Student,
+            'is_active' => true,
             'timezone' => 'Asia/Jakarta',
             'locale' => 'id',
             'remember_token' => Str::random(10),
@@ -33,12 +35,12 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn () => ['role' => UserRole::Admin]);
+        return $this->state(fn () => ['role' => UserRole::Admin, 'nim' => null]);
     }
 
     public function instructor(): static
     {
-        return $this->state(fn () => ['role' => UserRole::Instructor]);
+        return $this->state(fn () => ['role' => UserRole::Instructor, 'nim' => null]);
     }
 
     public function student(): static

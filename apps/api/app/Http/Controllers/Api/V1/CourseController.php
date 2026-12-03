@@ -55,7 +55,7 @@ class CourseController extends Controller
         $user = $request->user();
 
         $courses = $this->withViewerState(Course::query(), $user)
-            ->forMember($user)
+            ->when(! $user->isAdmin(), fn (Builder $q) => $q->forMember($user))
             ->orderBy('title')
             ->get();
 

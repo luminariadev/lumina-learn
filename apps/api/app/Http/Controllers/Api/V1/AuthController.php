@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
@@ -21,30 +19,23 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request): JsonResponse
-    {
-        $data = $request->validated();
-
-        $user = User::query()->create([
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password' => $data['password'],
-            'role' => UserRole::Student,
-            'timezone' => $data['timezone'] ?? config('lumina.timezone'),
-            'locale' => $data['locale'] ?? 'id',
-            'last_login_at' => now(),
-        ]);
-
-        return $this->tokenResponse($user, $data['device_name'] ?? 'web', 201);
-    }
-
     public function login(LoginRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $user = User::query()->where('email', strtolower($data['email']))->first();
+        $rawIdentifier = trim((string) ($data['identifier'] ?? $data['email'] ?? ''));
+        $field = array_key_exists('identifier', $data) ? 'identifier' : 'email';
+
+        $user = User::query()
+            ->where('email', strtolower($rawIdentifier))
+            ->orWhere('nim', $rawIdentifier)
+            ->first();
 
         if ($user === null || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']);
+            throw ValidationException::withMessages([$field => 'The provided credentials are incorrect.']);
+        }
+
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([$field => 'This account is inactive. Contact your campus administrator.']);
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
