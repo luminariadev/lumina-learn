@@ -29,6 +29,12 @@ Campus LMS deadlines usually live in one place while students actually work from
 - **Same extraction brain**: lecturers upload a syllabus (PDF, DOCX, TXT, MD) and the engine runs `academic_core::parse_document` and `extract_from_text` (LLM with the bilingual Indonesian and English heuristic fallback) to draft assignments for review.
 - **Contract tested against the real thing**: CI runs academic-agent's own `sync_lms_source`, `parse_ics_events` and n8n dispatcher against the engine, so a format drift fails the build.
 
+## Preview
+
+![Lumina Learn Login](docs/assets/login.png)
+
+![Lumina Learn Student Dashboard](docs/assets/dashboard-student.png)
+
 ## Architecture
 
 ```mermaid
@@ -126,7 +132,16 @@ cp .env.example .env
 npm run dev
 ```
 
-Demo accounts (local seed only, password `password`): `stella@lumina.test` or NIM `20260001` (student), `nadia@lumina.test` (instructor), `admin@lumina.test` (admin).
+### Demo accounts (local seed only)
+
+Password for all seeded demo accounts: `password`
+
+| Role | Name | Email | NIM |
+| :--- | :--- | :--- | :--- |
+| Student | Stella Walton | `stella@lumina.test` | `20260001` |
+| Instructor | Nadia Prameswari | `nadia@lumina.test` | `-` |
+| Instructor | Bima Santoso | `bima@lumina.test` | `-` |
+| Admin | Admin Lumina | `admin@lumina.test` | `-` |
 
 ### Neon
 
